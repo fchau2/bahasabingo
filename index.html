@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo Bahasa</title>
+<style>
+/* VOICE: playful, warm, classroom-game energy, kawaii and rounded
+   IDEA: a stamped paper bingo card and a game-show reveal board
+   PICTURE: the live card / the big reveal tile, top of each tab
+   COLOUR and TYPE: cream, moss green, blush pink stamps; Century Gothic with Quicksand fallback
+   LAYOUT: tabs on top, one working surface per tab, stacks on phones */
+@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap');
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f1e3,#1d2118);--card:light-dark(#fffaf0,#272c21);--ink:light-dark(#2f3a24,#eef0e2);
+--soft:light-dark(#6b7457,#b3b99f);--moss:light-dark(#5f7a3a,#9fbf6e);--moss2:light-dark(#dfe8c9,#36422a);
+--olive:light-dark(#a3a35c,#c8c77f);--pink:light-dark(#e98aa5,#f2a3ba);--pink2:light-dark(#fbe1e8,#4a2d36);
+--line:light-dark(#e3dac3,#3b4232);--sh:light-dark(0 4px 0 #e3dac3,0 4px 0 #11140d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Century Gothic","Quicksand",Avenir,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:18px max(4vw,14px) 10px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.05;margin:0}
+h1 span{color:var(--pink)}
+h2{font-size:20px;margin:0 0 6px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+nav button,.btn{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;box-shadow:var(--sh)}
+nav button[aria-selected=true]{background:var(--moss);border-color:var(--moss);color:var(--card)}
+.btn.main{background:var(--moss);border-color:var(--moss);color:var(--card)}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+main{padding:8px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--soft);font-size:14px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(14px,2.4vw,24px)}
+.now{margin:0 0 14px;font-size:14px;color:var(--soft)}
+.now b{color:var(--ink)}
+.now button{font:inherit;font-size:14px;font-weight:700;background:none;border:0;color:var(--moss);text-decoration:underline;cursor:pointer;padding:0}
+/* topics */
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:12px 0}
+.topic{font:inherit;text-align:start;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;padding:12px 14px 12px 46px;min-height:64px;cursor:pointer;position:relative}
+.topic b{display:block;line-height:1.2}
+.topic small{color:var(--soft)}
+.topic::before{content:"";position:absolute;left:14px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:7px;border:2px solid var(--olive);background:var(--card)}
+.topic[aria-pressed=true]{background:var(--moss2);border-color:var(--moss)}
+.topic[aria-pressed=true]::before{background:var(--moss);border-color:var(--moss);box-shadow:inset 0 0 0 4px var(--card)}
+.sum{font-weight:700;font-size:18px}
+/* player */
+.play{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.grid{display:grid;gap:10px;background:var(--moss2);padding:12px;border-radius:26px;aspect-ratio:1;max-width:560px}
+.cell{font:inherit;font-weight:700;font-size:clamp(13px,2.2vw,20px);border:2px dashed var(--olive);background:var(--card);color:var(--ink);border-radius:18px;display:grid;place-items:center;text-align:center;padding:6px;cursor:pointer;position:relative;overflow:hidden;overflow-wrap:anywhere;line-height:1.15}
+.cell.full{border-style:solid;border-color:var(--line);box-shadow:var(--sh)}
+.cell.marked{background:var(--pink2)}
+.cell .x{position:absolute;top:4px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#fff;font-size:14px;line-height:22px}
+.cell.marked::after{content:"";position:absolute;inset:12%;border-radius:50%;border:5px solid var(--pink);opacity:.8;transform:rotate(-12deg);animation:stamp .25s ease-out}
+.cell.win{background:var(--pink);color:#fff}
+@keyframes stamp{from{transform:scale(1.6) rotate(-12deg);opacity:0}}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-height:56vh;overflow-y:auto;padding-right:4px}
+.bank h3{flex:0 0 100%;margin:10px 0 0;font-size:14px;color:var(--soft)}
+.chip{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip:disabled{opacity:.4;cursor:default}
+.chip.used{text-decoration:line-through;opacity:.3}
+.banner{margin-top:14px;padding:14px 18px;border-radius:20px;background:var(--pink);color:#fff;font-weight:700;font-size:22px;text-align:center}
+/* caller */
+.stage{display:grid;place-items:center;text-align:center;min-height:clamp(240px,40vh,380px);background:var(--moss);color:var(--card);border-radius:30px;padding:24px;position:relative;overflow:hidden}
+.stage .num{font-size:15px;opacity:.85;font-weight:700}
+.stage .word{font-size:clamp(44px,9vw,104px);line-height:1.05;font-weight:700;text-wrap:balance}
+.stage .word.long{font-size:clamp(30px,5vw,60px)}
+.stage .word.flick{opacity:.55;filter:blur(1px)}
+.stage .word.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+.stage .indo{font-size:clamp(18px,2.6vw,26px);opacity:.9;min-height:1.4em}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.dots{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 20%,rgba(255,255,255,.18) 0 22px,transparent 23px),radial-gradient(circle at 88% 75%,rgba(255,255,255,.14) 0 36px,transparent 37px),radial-gradient(circle at 78% 18%,rgba(255,255,255,.12) 0 12px,transparent 13px)}
+ol.called{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:10px 0 0}
+.called li{list-style:none;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 14px;font-weight:700}
+.called li b{color:var(--pink);margin-inline-end:6px}
+.called li small{display:block;font-weight:500;color:var(--soft)}
+textarea,input[type=text],select{font:inherit;font-size:16px;width:100%;border:2px solid var(--line);border-radius:16px;padding:12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:220px;line-height:1.6}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:700;padding:6px 0}
+.msg{font-weight:700;color:var(--moss);min-height:1.5em;margin:8px 0 0}
+.msg.err{color:var(--pink)}
+.confetti{position:fixed;top:-20px;width:12px;height:12px;border-radius:3px;pointer-events:none;animation:fall 2.4s linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}nav{margin-inline-start:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Bingo <span>Bahasa</span></h1>
+  <nav role="tablist">
+    <button role="tab" id="t-topik" data-tab="topik">Topik</button>
+    <button role="tab" id="t-player" data-tab="player">Kartu saya</button>
+    <button role="tab" id="t-caller" data-tab="caller">Caller</button>
+  </nav>
+</header>
+<main>
+
+<section id="topik">
+  <div class="panel">
+    <h2>Pick your topics</h2>
+    <p class="muted" style="margin:0">Tick the topics your teacher tells you, then press Make my bingo card.</p>
+    <div class="topics" id="topicGrid"></div>
+    <div class="row">
+      <button class="btn" id="tAll">Select all</button>
+      <button class="btn" id="tNone">Clear</button>
+      <label class="row" style="gap:8px;font-weight:700">Card size
+        <select id="tSize" style="width:auto"><option value="3">3 × 3</option><option value="4">4 × 4</option><option value="5">5 × 5</option></select>
+      </label>
+    </div>
+    <p class="sum" id="tSum" style="margin:16px 0 8px"></p>
+    <div class="row"><button class="btn main" id="tUse" style="font-size:18px">Make my bingo card</button><button class="btn" id="tCall">Teacher: start the caller</button></div>
+    <p class="msg" id="tMsg"></p>
+
+  </div>
+</section>
+
+<section id="player" hidden>
+  <p class="now" id="pNow"></p>
+  <div class="play">
+    <div>
+      <div class="grid" id="grid"></div>
+      <div class="banner" id="banner" hidden></div>
+    </div>
+    <div class="panel">
+      <p id="pHelp" class="muted" style="margin:0"></p>
+      <div class="bank" id="bank"></div>
+      <div class="row" style="margin-top:16px" id="pSetupBtns">
+        <button class="btn" id="pRandom">Fill randomly</button>
+        <button class="btn" id="pClear">Clear card</button>
+        <button class="btn main" id="pStart" disabled>Start playing</button>
+      </div>
+      <div class="row" style="margin-top:16px" id="pPlayBtns" hidden>
+        <button class="btn" id="pEdit">Change my words</button>
+        <button class="btn" id="pReset">Clear stamps</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="caller" hidden>
+  <p class="now" id="cNow"></p>
+  <div class="stage"><div class="dots"></div>
+    <div><div class="num" id="cNum">Ready when you are</div>
+    <div class="word" id="cWord">Siap?</div>
+    <div class="indo" id="cIndo"></div></div>
+  </div>
+  <div class="row" style="margin-top:16px">
+    <button class="btn pink" id="cNext" style="font-size:20px;padding:12px 28px">Reveal next word</button>
+    <button class="btn" id="cMute">Music: on</button>
+    <label class="row muted" style="gap:6px"><input type="checkbox" id="cShowIndo"> Show Indonesian (for checking)</label>
+    <button class="btn" id="cNew" style="margin-inline-start:auto">New game</button>
+  </div>
+  <p class="msg" id="cConfirm" hidden>Start a new game? The called list will be cleared. <button class="btn pink" id="cYes">Yes, new game</button> <button class="btn" id="cNo">Keep playing</button></p>
+  <p class="muted" id="cLeft"></p>
+  <h2 style="margin-top:18px">Called so far</h2>
+  <ol class="called" id="cList"></ol>
+</section>
+</main>
+
+<script src="words.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const msg=(el,t,err)=>{el.textContent=t;el.classList.toggle('err',!!err)};
+
+const TOPICS=(window.BINGO_TOPICS||[]).filter(t=>t&&t.id&&Array.isArray(t.words));
+const allTopics=()=>TOPICS;
+let sel=load('bb-sel');
+if(!sel||!Array.isArray(sel.topics))sel={topics:['penting'],size:4};
+
+function poolFor(ids){const seenI=new Set(),seenE=new Set(),out=[];
+  allTopics().forEach(t=>{if(!ids.includes(t.id))return;t.words.forEach(w=>{
+    const ki=String(w[0]).trim().toLowerCase(),ke=String(w[1]).trim().toLowerCase();
+    if(!ki||!ke||seenI.has(ki)||seenE.has(ke))return;seenI.add(ki);seenE.add(ke);out.push({ind:String(w[0]),eng:String(w[1]),topic:t.name})})});
+  return out}
+let pool=poolFor(sel.topics);
+const N=()=>sel.size||4;
+const sig=()=>sel.topics.join(',')+'|'+N()+'|'+pool.map(w=>w.ind).join('~');
+const topicNames=()=>allTopics().filter(t=>sel.topics.includes(t.id)).map(t=>t.name).join(', ')||'none';
+
+/* ---------- tabs ---------- */
+const tabs=['topik','player','caller'];
+function show(t){if(!tabs.includes(t))t='topik';tabs.forEach(x=>{$(x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t)});
+  try{if(location.hash!=='#'+t)history.replaceState(null,'','#'+t)}catch(e){}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+
+/* ---------- topics ---------- */
+let draft=new Set(sel.topics);
+function renderTopics(){
+  $('topicGrid').innerHTML=allTopics().map(t=>`<button class="topic" data-id="${esc(t.id)}" aria-pressed="${draft.has(t.id)}"><b>${esc(t.name)}</b><small>${esc(t.en)} · ${t.words.length}</small></button>`).join('')||'<p class="msg err">The word lists (words.js) did not load. Make sure words.js is in the same folder as this page.</p>';
+  const p=poolFor([...draft]),n=+$('tSize').value;
+  $('tSum').textContent=`${draft.size} topic${draft.size===1?'':'s'} · ${p.length} words`+(p.length<n*n?` (a ${n} × ${n} card needs at least ${n*n})`:'');
+  $('tUse').disabled=$('tCall').disabled=p.length<n*n;
+}
+$('topicGrid').onclick=e=>{const b=e.target.closest('.topic');if(!b)return;const id=b.dataset.id;draft.has(id)?draft.delete(id):draft.add(id);renderTopics()};
+$('tAll').onclick=()=>{draft=new Set(allTopics().map(t=>t.id));renderTopics()};
+$('tNone').onclick=()=>{draft=new Set();renderTopics()};
+$('tSize').onchange=renderTopics;
+const norm=ids=>allTopics().map(t=>t.id).filter(id=>ids.includes(id));
+function applySel(ids,size){
+  sel={topics:norm(ids),size};pool=poolFor(sel.topics);save('bb-sel',sel);
+  draft=new Set(sel.topics);$('tSize').value=size;freshPlayer();freshCaller();resetStage();renderAll()}
+function sameAsNow(){const ids=norm([...draft]);return ids.join(',')===sel.topics.join(',')&&+$('tSize').value===N()}
+$('tUse').onclick=()=>{if(!sameAsNow())applySel([...draft],+$('tSize').value);show('player')};
+$('tCall').onclick=()=>{if(!sameAsNow())applySel([...draft],+$('tSize').value);show('caller')};
+
+/* ---------- player ---------- */
+let P=load('bb-player');
+function freshPlayer(){P={key:sig(),cells:Array(N()*N()).fill(null),marked:Array(N()*N()).fill(false),phase:'setup'}}
+if(!P||P.key!==sig())freshPlayer();
+function lines(n){const L=[];for(let r=0;r<n;r++){L.push([...Array(n)].map((_,c)=>r*n+c));L.push([...Array(n)].map((_,c)=>c*n+r))}
+  L.push([...Array(n)].map((_,i)=>i*n+i));L.push([...Array(n)].map((_,i)=>i*n+(n-1-i)));return L}
+const wins=()=>lines(N()).filter(l=>l.every(i=>P.marked[i]));
+function renderPlayer(){
+  const n=N(),g=$('grid');g.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  $('pNow').innerHTML=`Topics: <b>${esc(topicNames())}</b> · <button data-go="topik">change</button>`;
+  const winCells=new Set(P.phase==='play'?wins().flat():[]);
+  g.innerHTML=P.cells.map((w,i)=>`<button class="cell${w!==null?' full':''}${P.marked[i]?' marked':''}${winCells.has(i)?' win':''}" data-i="${i}">${w!==null&&pool[w]?esc(pool[w].ind)+(P.phase==='setup'?'<span class="x" aria-hidden="true">×</span>':''):'<span class="muted">?</span>'}</button>`).join('');
+  const filled=P.cells.filter(x=>x!==null).length;
+  if(P.phase==='setup'){
+    $('pHelp').textContent=filled===n*n?'Your card is full. To swap a word, tap its square (×) to take it off, then pick a new word. Press Start playing when you are happy.':`Tap a word to put it on your card (${filled}/${n*n}). Tap a square (×) to take a word off.`;
+    let cur=null;$('bank').innerHTML=pool.map((w,i)=>{let h='';if(w.topic!==cur){cur=w.topic;h=`<h3>${esc(cur)}</h3>`}
+      return h+`<button class="chip${P.cells.includes(i)?' used':''}" data-w="${i}" ${P.cells.includes(i)||filled===n*n?'disabled':''}>${esc(w.ind)}</button>`}).join('');
+  }else{$('pHelp').textContent='Listen for the English word. If its Indonesian word is on your card, tap it!';$('bank').innerHTML=''}
+  $('pStart').disabled=filled<n*n;
+  $('pSetupBtns').hidden=P.phase!=='setup';$('pPlayBtns').hidden=P.phase!=='play';
+  const w=P.phase==='play'&&winCells.size>0;$('banner').hidden=!w;
+  if(w)$('banner').textContent=P.marked.every(Boolean)?'FULL HOUSE! 🎉 Call out BINGO!':'BINGO! 🎉 Put your hand up!';
+  save('bb-player',P);
+}
+$('pNow').onclick=e=>{if(e.target.dataset.go)show(e.target.dataset.go)};
+$('grid').onclick=e=>{const b=e.target.closest('.cell');if(!b)return;const i=+b.dataset.i;
+  if(P.phase==='setup')P.cells[i]=null;
+  else if(P.cells[i]!==null){const before=wins().length;P.marked[i]=!P.marked[i];if(wins().length>before){confetti();sfxWin()}}
+  renderPlayer()};
+$('bank').onclick=e=>{const b=e.target.closest('.chip');if(!b||b.disabled)return;const k=P.cells.indexOf(null);if(k<0)return;P.cells[k]=+b.dataset.w;renderPlayer()};
+$('pRandom').onclick=()=>{const used=new Set(P.cells.filter(x=>x!==null));const free=shuffle(pool.map((_,i)=>i).filter(i=>!used.has(i)));P.cells=P.cells.map(c=>c!==null?c:free.pop());renderPlayer()};
+$('pClear').onclick=()=>{freshPlayer();renderPlayer()};
+$('pStart').onclick=()=>{P.phase='play';P.marked=P.marked.map(()=>false);renderPlayer()};
+$('pEdit').onclick=()=>{P.phase='setup';P.marked=P.marked.map(()=>false);renderPlayer()};
+$('pReset').onclick=()=>{P.marked=P.marked.map(()=>false);renderPlayer()};
+
+/* ---------- audio ---------- */
+let ctx=null,muted=load('bb-muted')===true,noiseBuf=null;
+function ac(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==='suspended')ctx.resume();return ctx}
+function tone(f,t,d,type,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t,d,vol,hp){if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const a=noiseBuf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}
+  const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(ctx.destination);s.start(t);s.stop(t+d+.02)}
+const JINGLE=3.2;
+function playJingle(){if(muted||!ac())return;const t0=ctx.currentTime+.05,e=.19;
+  [523,659,784,659,880,784,659,784,587,698,880,698,988,880,784,659].forEach((f,i)=>tone(f,t0+i*e,.16,'square',.07));
+  [131,131,196,196,147,147,196,196].forEach((f,i)=>tone(f,t0+i*e*2,.3,'triangle',.22));
+  for(let i=0;i<16;i++){noise(t0+i*e,.05,i%2?.12:.05,6000);if(i%4===0)tone(70,t0+i*e,.18,'sine',.5)}
+  const rs=t0+16*e-.15;for(let i=0;i<12;i++)noise(rs-i*.035,.06,.18,1500)}
+function sfxReveal(){if(muted||!ac())return;const t=ctx.currentTime;[523,659,784,1047].forEach(f=>tone(f,t,.7,'triangle',.12));noise(t,.4,.15,4000)}
+function sfxWin(){if(muted||!ac())return;const t=ctx.currentTime;[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.09,.35,'square',.07))}
+
+/* ---------- caller ---------- */
+let C=load('bb-caller'),busy=false;
+function freshCaller(){C={key:sig(),order:shuffle(pool.map((_,i)=>i)),pos:0}}
+if(!C||C.key!==sig())freshCaller();
+function setWord(t){const W=$('cWord');W.textContent=t;W.classList.toggle('long',t.length>14)}
+function resetStage(){setWord('Siap?');$('cIndo').textContent='';$('cNum').textContent='Ready when you are'}
+function renderCaller(){
+  const showIndo=$('cShowIndo').checked,called=C.order.slice(0,C.pos),left=C.order.length-C.pos;
+  $('cNow').innerHTML=`Topics: <b>${esc(topicNames())}</b> · <button data-go="topik">change</button>`;
+  $('cList').innerHTML=called.map((w,i)=>`<li><b>${i+1}</b>${esc(pool[w].eng)}${showIndo?`<small>${esc(pool[w].ind)}</small>`:''}</li>`).join('')||'<li class="muted">Nothing called yet</li>';
+  $('cLeft').textContent=`${C.pos} called · ${left} left`;
+  $('cNext').disabled=busy||left===0;$('cNext').textContent=left===0&&!busy?'All words called':'Reveal next word';
+  if(C.pos&&!busy){const w=pool[C.order[C.pos-1]];setWord(w.eng);$('cIndo').textContent=showIndo?w.ind:'';$('cNum').textContent='Word '+C.pos}
+  $('cMute').textContent='Music: '+(muted?'off':'on');save('bb-caller',C)}
+$('cNow').onclick=e=>{if(e.target.dataset.go)show(e.target.dataset.go)};
+$('cNext').onclick=()=>{if(busy||C.pos>=C.order.length)return;busy=true;renderCaller();
+  const W=$('cWord');$('cIndo').textContent='';$('cNum').textContent='Word '+(C.pos+1)+' coming up…';
+  playJingle();const dur=muted?900:JINGLE*1000,start=performance.now();W.classList.remove('pop');W.classList.add('flick');
+  (function flick(){const el=performance.now()-start;
+    if(el>=dur){W.classList.remove('flick');void W.offsetWidth;W.classList.add('pop');C.pos++;busy=false;sfxReveal();renderCaller();return}
+    setWord(pool[Math.floor(Math.random()*pool.length)].eng);setTimeout(flick,70+180*(el/dur)**2)})()};
+$('cMute').onclick=()=>{muted=!muted;save('bb-muted',muted);renderCaller()};
+$('cShowIndo').onchange=renderCaller;
+$('cNew').onclick=()=>{if(!busy)$('cConfirm').hidden=false};
+$('cNo').onclick=()=>{$('cConfirm').hidden=true};
+$('cYes').onclick=()=>{$('cConfirm').hidden=true;freshCaller();resetStage();renderCaller()};
+
+/* ---------- confetti ---------- */
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#e98aa5','#5f7a3a','#a3a35c','#f7c96b','#9fbf6e'];
+  for(let i=0;i<60;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%cols.length];d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
+
+function renderAll(){renderTopics();renderPlayer();renderCaller()}
+
+$('tSize').value=N();renderAll();show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
